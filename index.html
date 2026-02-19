@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sleen's Dream House</title>
+    <script src="scripts/aframe.js"></script>
+    <script src="https://unpkg.com/aframe-extras@6.1.1/dist/aframe-extras.min.js"></script>
+    <script src="scripts/ada-water.js"></script>
+    <script>
+      // Simple custom script to make objects gently bob up and down,
+      // simulating them floating on the animated water surface.
+      AFRAME.registerComponent('bob-on-water', {
+        schema: {
+          amplitude: {type: 'number', default: 0.2},
+          speed: {type: 'number', default: 1.0}
+        },
+        init: function () {
+          this.startY = this.el.object3D.position.y;
+        },
+        tick: function (time) {
+          var pos = this.el.object3D.position;
+          var offset = Math.sin(time / 1000 * this.data.speed) * this.data.amplitude;
+          this.el.object3D.position.set(pos.x, this.startY + offset, pos.z);
+        }
+      });
+
+      // Custom script to move the puppy in a loop around the pool
+      // while keeping its built-in animation playing.
+      AFRAME.registerComponent('walk-around-pool', {
+        schema: {
+          radius: {type: 'number', default: 7.5},
+          speed: {type: 'number', default: 0.6},
+          center: {type: 'vec3', default: {x: 32, y: -4.3, z: 90}}
+        },
+        init: function () {
+          this.angle = 0;
+        },
+        tick: function (time, dt) {
+          if (!dt) { return; }
+          var seconds = dt / 1000;
+          this.angle += this.data.speed * seconds;
+
+          var x = this.data.center.x + Math.cos(this.angle) * this.data.radius;
+          var z = this.data.center.z + Math.sin(this.angle) * this.data.radius;
+          var y = this.data.center.y;
+
+          this.el.object3D.position.set(x, y, z);
+
+          // Face along the direction of travel.
+          this.el.object3D.rotation.set(0, -this.angle + Math.PI / 2, 0);
+        }
+      });
+    </script>
+</head>
+
+<body>
+    <a-scene shadow="type: pcfsoft">
+        <a-assets>
+            <img id="grass" src="textures/grass copy.jpg" alt="">
+            <img id="sky" src="textures/sky-light.jpg" alt="">
+            <img id="wall" src="textures/brick-wall.jpg" alt="">
+            <img id="floor" src="textures/TexturesCom_BrickRound0046_1_seamless_S copy.jpg" alt="">
+            <a-assets-item id="DreamHouse" src="models/the_dream_house.glb"></a-assets-item>
+            <a-assets-item id="main_gate" src="models/extras/the_mansion_gate/gate.glb"></a-assets-item>
+            <a-assets-item id="gate_light" src="models/extras/victorian_street_lamp_simplified_1900s.glb"></a-assets-item>
+            <a-assets-item id="pool" src="models/extras/swimming_pool.glb"></a-assets-item>
+            <a-assets-item id="poolchairs" src="models/extras/pool_chairs.glb"></a-assets-item>
+            <a-assets-item id="tree" src="models/extras/maple_tree/scene.gltf"></a-assets-item>
+            <a-assets-item id="tree" src="models/extras/maple_tree/scene.gltf"></a-assets-item>
+            <a-assets-item id="car17" src="models/garage/aspark_owl_2020__www.vecarz.com.glb"></a-assets-item>
+            <a-assets-item id="car18" src="models/garage/lamborghini-sian.glb"></a-assets-item>
+            <a-assets-item id="puppy" src="models/puppy.glb"></a-assets-item>
+    
+        
+        </a-assets>
+        
+        <a-sky src="#sky"></a-sky>
+
+        
+    <!-- Floor -->
+    <a-plane src="#floor" rotation="-90 0 0" scale="1 1" position="4.525 -4.9 -4" width="120" height="120" shadow="receive: true"
+    material="color:#ffffff; normal-map:#floor-3; normal-texture-repeat:3 3; repeat: 10 10; scale:1 1">
+  </a-plane>
+  <a-plane src="#floor" rotation="-90 0 0" scale="1 1" position="-10 -4.9 86" width="20" height="60" shadow="receive: true"
+    material="color:#ffffff; normal-map:#floor-3; normal-texture-repeat:3 3; repeat: 10 10; scale:1 1">
+  </a-plane>
+
+  <!-- Grass -->
+  <a-plane src="#grass" rotation="-90 0 0" scale="5 5 0" position="0 -5 0" width="500" height="500"
+    material="color:#ffffff; normal-map:#floor-3; normal-texture-repeat:500 500; repeat: 100 100; scale:5000 5000" shadow="receive: true">
+  </a-plane>
+
+  <!-- Dream House -->
+  <a-entity>
+    <a-entity gltf-model="#DreamHouse" position="4 -4.8 25" scale="4 4 4"></a-entity>
+  </a-entity>
+
+  <!-- Main Gate -->
+  <a-entity gltf-model="#main_gate" position="-9 -5.2 115" scale="3 2 2"></a-entity>
+
+  <a-entity light="type: directional; color: #BBB; intensity: 0.6; castShadow: true;"
+          position="10 20 10"
+          rotation="-45 -45 0"
+          shadow-camera-top="50"
+          shadow-camera-bottom="-50"
+          shadow-camera-left="-50"
+          shadow-camera-right="50"
+          shadow-map-height="2048"
+          shadow-map-width="2048">
+</a-entity>
+
+
+        <a-entity gltf-model="#car16"
+          position="50 -4.6 48.5"
+          rotation="0 270 0"
+          scale="290 290 290"
+          shadow="cast: true">
+        </a-entity>
+
+        <a-entity gltf-model="#car17"
+                  position="-42 -4.6 49"
+                  rotation="0 90 0"
+                  scale="3 3 3"
+                  shadow="cast: true">
+        </a-entity>
+
+        <a-entity gltf-model="#car18"
+          position="50 -4.6 37.5"
+          rotation="0 270 0"
+          scale="2.7 2.7 2.7"
+          shadow="cast: true">
+        </a-entity>
+
+    <!-- Gate Lights -->
+    <a-entity gltf-model="#gate_light" scale="1.7 1.7 1.7" position="1.5 -5 96.1"></a-entity>
+    <a-entity gltf-model="#gate_light" scale="1.7 1.7 1.7" position="1.5 -5 76.1"></a-entity>
+    <a-entity gltf-model="#gate_light" scale="1.7 1.7 1.7" position="1.5 -5 57.1"></a-entity>
+    <a-entity gltf-model="#gate_light" scale="1.7 1.7 1.7" rotation="0 180 0" position="-22 -5 96.1"></a-entity>
+    <a-entity gltf-model="#gate_light" scale="1.7 1.7 1.7" rotation="0 180 0" position="-22 -5 76.1"></a-entity>
+    <a-entity gltf-model="#gate_light" scale="1.7 1.7 1.7" rotation="0 180 0" position="-22 -5 57.1"></a-entity>
+
+    <!-- Swimming Pool: white box pool surrounding animated water -->
+    <!-- Pool floor -->
+    <a-box color="#ffffff"
+           width="7"
+           depth="10"
+           height="0.3"
+           position="32 -4.6 90"
+           shadow="receive: true">
+    </a-box>
+    <!-- Long side walls -->
+    <a-box color="#ffffff"
+           width="7"
+           depth="0.3"
+           height="1"
+           position="32 -4.0 85">
+    </a-box>
+    <a-box color="#ffffff"
+           width="7"
+           depth="0.3"
+           height="1"
+           position="32 -4.0 95">
+    </a-box>
+    <!-- Short end walls -->
+    <a-box color="#ffffff"
+           width="0.3"
+           depth="10"
+           height="1"
+           position="28.5 -4.0 90">
+    </a-box>
+    <a-box color="#ffffff"
+           width="0.3"
+           depth="10"
+           height="1"
+           position="35.5 -4.0 90">
+    </a-box>
+
+    <a-entity gltf-model="#poolchairs" scale="2.5 2.5 2.5" rotation="0 270 0" position="50.6 -4.4 95.8"></a-entity>
+
+    <!-- Decorative plants near the pool to enhance engagement -->
+    <a-entity position="28 -4.5 95">
+      <a-cylinder height="0.6" radius="0.25" material="color: #5b3a29"></a-cylinder>
+      <a-sphere radius="0.5" position="0 0.5 0" material="color: #1f7a3b"></a-sphere>
+    </a-entity>
+    <a-entity position="36 -4.5 85">
+      <a-cylinder height="0.6" radius="0.25" material="color: #5b3a29"></a-cylinder>
+      <a-sphere radius="0.5" position="0 0.5 0" material="color: #1f7a3b"></a-sphere>
+    </a-entity>
+
+    <a-entity gltf-model="#tree" scale="0.03 0.03 0.03" rotation="0 180 0" position="-38 -4.4 75"></a-entity>
+
+    <a-entity gltf-model="#tree" scale="0.03 0.03 0.03" rotation="0 180 0" position="-38 -4.4 95"></a-entity>
+
+    <!-- Water Surface (animated by custom ada-water.js script) -->
+    <!-- Raised so the water visually reaches the pool brim and fully fills the box -->
+    <a-water opacity="0.75"
+             side="double"
+             width="6.4"
+             height="9.4"
+             base-color="#1e90ff"
+             foam-color="#b3e5ff"
+             repeat="3 3"
+             wave-speed="10"
+             wave-height="0.25"
+             wave-frequency="10"
+             rotation="-90 0 0"
+             position="32 -3.8 90"
+             scale="1 1 1">
+    </a-water>
+
+    <!-- Puppy standing beside the pool, playing its own animation in place -->
+    <a-entity id="puppy-dog"
+              gltf-model="#puppy"
+              position="27 -4.3 90"
+              rotation="0 90 0"
+              scale="0.8 0.8 0.8"
+              animation-mixer="clip: *; loop: repeat">
+    </a-entity>
+
+    <!-- Floating pool toys using custom bob-on-water script -->
+    <a-entity id="pool-toy-main"
+              geometry="primitive: sphere; radius: 0.4"
+              position="32 -3.35 90"
+              material="color: #ffcc00; metalness: 0.2; roughness: 0.3; emissive: #ffea00; emissiveIntensity: 1.5"
+              bob-on-water="amplitude: 0.2; speed: 1.2">
+    </a-entity>
+
+    <!-- Additional bright floating objects for more engagement -->
+    <a-entity geometry="primitive: box; depth: 0.5; height: 0.2; width: 0.5"
+              position="31.2 -3.4 88.8"
+              material="color: #00e5ff; emissive: #00e5ff; emissiveIntensity: 1.5; metalness: 0.1; roughness: 0.2"
+              bob-on-water="amplitude: 0.18; speed: 0.9">
+    </a-entity>
+
+    <a-entity geometry="primitive: sphere; radius: 0.25"
+              position="33 -3.3 91.2"
+              material="color: #ff4081; emissive: #ff4081; emissiveIntensity: 1.7; metalness: 0.2; roughness: 0.3"
+              bob-on-water="amplitude: 0.22; speed: 1.4">
+    </a-entity>
+
+    <a-entity geometry="primitive: cylinder; radius: 0.2; height: 0.15"
+              position="31.5 -3.38 92"
+              material="color: #7c4dff; emissive: #7c4dff; emissiveIntensity: 1.6; metalness: 0.15; roughness: 0.25"
+              bob-on-water="amplitude: 0.19; speed: 1.1">
+    </a-entity>
+
+    <!-- Camera -->
+    <a-entity position="-10 -1.9 110">
+      <a-camera user-height="-1.9"></a-camera>
+    </a-entity>
+
+    <!-- Ambient and Directional Lights -->
+    <a-entity>
+      <a-light type="ambient" color="#BBB" intensity="0.4"></a-light>
+    </a-entity>
+    <a-entity>
+      <a-light type="directional" color="#BBB" intensity="0.4" position="-0.5 1 1"></a-light>
+    </a-entity>
+
+<!-- second light 1-->
+<a-light type="point" 
+         color="#ff7b00" 
+         intensity="2" 
+         distance="20" 
+         position="1.5 3 96.1"
+         rotation="-90 0 0">
+</a-light>
+<a-entity geometry="primitive: sphere; radius: 0.245"
+          position="0.57 1.1 96.1"
+          material="shader: standard; emissive: #ff7b00; emissiveIntensity: 1; color: #000; transparent: true; opacity: 0.6;">
+</a-entity>
+
+<!-- middle light 1 -->
+<a-light type="point"
+         color="#ff7b00" 
+         intensity="2" 
+         distance="20" 
+         position="1.5 3 76.1">
+</a-light>
+<a-entity geometry="primitive: sphere; radius: 0.245"
+          position="0.57 1.1 76.1"
+          material="shader: standard; emissive: #ff7b00; emissiveIntensity: 1; color: #000; transparent: true; opacity: 0.6;"></a-entity>
+</a-entity>
+
+<!-- middle light 2 -->
+<a-light type="point"
+         color="#ff7b00" 
+         intensity="2" 
+         distance="20" 
+         position="1.5 3 57.1">
+</a-light>
+<a-entity geometry="primitive: sphere; radius: 0.245"
+          position="0.57 1.1 57.1"
+          material="shader: standard; emissive: #ff7b00; emissiveIntensity: 1; color: #000; transparent: true; opacity: 0.6;">
+</a-entity>
+
+<!-- second light 2 -->
+<a-light type="point" 
+         color="#ff7b00" 
+         intensity="2" 
+         distance="20" 
+         position="-22 3 96.1">
+</a-light>
+<a-entity geometry="primitive: sphere; radius: 0.245"
+          position="-21.09 1.125 96.1"
+          material="shader: standard; emissive: #ff7b00; emissiveIntensity: 1; color: #000; transparent: true; opacity: 0.6;">
+</a-entity>
+
+<a-light type="point" 
+         color="#ff7b00" 
+         intensity="2" 
+         distance="20" 
+         position="-22 3 76.1">
+</a-light>
+<a-entity geometry="primitive: sphere; radius: 0.245"
+          position="-21.09 1.125 76.1"
+          material="shader: standard; emissive: #ff7b00; emissiveIntensity: 1; color: #000; transparent: true; opacity: 0.6;">
+</a-entity>
+
+<a-light type="point" 
+         color="#ff7b00" 
+         intensity="2" 
+         distance="20" 
+         position="-22 3 57.1">
+</a-light>
+<a-entity geometry="primitive: sphere; radius: 0.245"
+          position="-21.09 1.125 57.1"
+          material="shader: standard; emissive: #ff7b00; emissiveIntensity: 1; color: #000; transparent: true; opacity: 0.6;">
+</a-entity>
+
+
+<!-- Add streetlight next to Land Cruiser -->
+<a-entity gltf-model="#gate_light" scale="1.7 1.7 1.7" position="40 -5 60" rotation="0 270 0"></a-entity>
+<a-light type="point" color="#ff7b00" intensity="2" distance="15" position="40 3 60" castShadow="true"></a-light>
+
+<a-entity geometry="primitive: sphere; radius: 0.245"
+          position="40 -5 60"
+          material="shader: standard; emissive: #ff7b00; emissiveIntensity: 1; color: #000; transparent: true; opacity: 0.6;">
+</a-entity>
+
+<!-- Add streetlight next to Mercedes AMG -->
+<a-entity gltf-model="#gate_light" scale="1.7 1.7 1.7" position="-42 -5 60" rotation="0 270 0"></a-entity>
+<a-light type="point" color="#ff7b00" intensity="2" distance="15" position="-42 3 60" castShadow="false"></a-light>
+
+<a-entity geometry="primitive: sphere; radius: 0.245"
+          position="-42 -5 60"
+          material="shader: standard; emissive: #ff7b00; emissiveIntensity: 1; color: #000; transparent: true; opacity: 0.6;">
+</a-entity>
+        
+        <!-- wall -->
+        <a-box material="src:#wall;
+                       normal-texture-repeat:3 3;
+                       repeat: 2 2;" 
+               height="10" 
+               width="131" 
+               depth="1" 
+               repeat="0.0002"
+               position="0 -3 -64">
+
+        </a-box>
+        <a-box material="src:#wall;
+                       normal-texture-repeat:0.3 0.3;
+                       repeat: 2 2;" 
+               height="10" 
+               width="180" 
+               depth="1" 
+               position="65 -3 25.7"
+               rotation="0 90 0">
+
+
+        </a-box>
+        <a-box material="src:#wall;
+                       normal-texture-repeat:0.3 0.3;
+                       repeat: 2 2;" 
+               height="10" 
+               width="180" 
+               depth="1" 
+               position="-65 -3 25.7"
+               rotation="0 90 0">
+        </a-box>
+        <a-box material="src:#wall;
+                       normal-texture-repeat:3 3;
+                       repeat: 2 2;" 
+               height="14.5" 
+               width="20" 
+               depth="1" 
+               repeat="0.0002"
+               position="55 -5.2 115.2">
+        </a-box>
+
+
+    </a-scene>
+
+</body>
+
+</html>
