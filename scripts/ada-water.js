@@ -1,8 +1,4 @@
-// THIS CODE IS AN OPEN SOURCE FILE WITH SOME ADDED IMPROVEMENTS FOR PERSONAL USE
-// ORIGINAL CODE BY: ADA
-// CURRENT CODE BY: KELVIN AMOABA
 
-/* global THREE AFRAME*/
 
 AFRAME.registerPrimitive("a-water", {
     defaultComponents: {
@@ -1505,4 +1501,5 @@ AFRAME.registerPrimitive("a-water", {
   
     return canvasTexture;
   }
+
   
